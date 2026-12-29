@@ -28,12 +28,21 @@ thread_local! {
 }
 
 /// Start has the Windows 10 frame: its size and its rail, also while a search is typed.
+/// Win8 mode: full-screen Start; the tiles' groups stand left to right on one canvas.
+pub(in crate::fly) fn start_win8() -> bool {
+    #[cfg(test)]
+    return false;
+    #[cfg(not(test))]
+    return crate::opt(crate::Opt::StartWin8) != 0 && !crate::start_win7() && !crate::mac();
+}
+
 pub(in crate::fly) fn start_win10() -> bool {
     #[cfg(test)]
     return tests::ON.get(); // the option is shared by all tests, this belongs to one
     #[cfg(not(test))]
-    return crate::opt(crate::Opt::StartTiles) != 0 && !crate::start_win7() && !crate::mac()
-        && crate::barmon::width() >= sc(WIN10_W + 24); // a small monitor keeps the plain layout
+    return (crate::opt(crate::Opt::StartTiles) != 0 || start_win8())
+        && !crate::start_win7() && !crate::mac()
+        && (start_win8() || crate::barmon::width() >= sc(WIN10_W + 24));
 }
 
 /// The tiles are shown.
@@ -59,6 +68,25 @@ pub(in crate::fly) fn list_end(w: i32) -> i32 {
 
 /// Logical bounds (left, top, right, bottom) of the pinned tiles on their page.
 pub(super) fn pin_cells(w: i32, items: &[crate::start_pins::StartItem]) -> Vec<(i32, i32, i32, i32)> {
+    if tiles_on() && start_win8() {
+        let at = |n: usize| n as i32 * (SQUARE + SQUARE_GAP);
+        let secs = sections(items);
+        let mut order = secs.clone();
+        order.sort_unstable();
+        order.dedup();
+        let mut cells = vec![(0, 0, 0, 0); items.len()];
+        let mut left = TILES_X;
+        for sec in order {
+            let own: Vec<usize> = (0..items.len()).filter(|&i| secs[i] == sec).collect();
+            let sizes: Vec<_> = own.iter().map(|&i| size_of_tile(&items[i])).collect();
+            for ((&i, s), (x, y)) in own.iter().zip(&sizes).zip(pack(&sizes)) {
+                let (tw, th) = s.units();
+                cells[i] = (left + at(x), TILES_TOP + at(y), left + at(x + tw) - SQUARE_GAP, TILES_TOP + at(y + th) - SQUARE_GAP);
+            }
+            left += SECTION_W + 80; // Win8 group gap
+        }
+        return cells;
+    }
     if tiles_on() {
         let at = |n: usize| n as i32 * (SQUARE + SQUARE_GAP);
         let secs = sections(items);
@@ -92,6 +120,10 @@ pub(super) fn pin_cells(w: i32, items: &[crate::start_pins::StartItem]) -> Vec<(
 
 /// Where the pinned tiles are in the window.
 pub(in crate::fly) fn pin_slots(w: i32, items: &[crate::start_pins::StartItem]) -> Vec<RECT> {
+    if tiles_on() && start_win8() {
+        let sx = TILES_Y.get(); // Win8: the tiles' scroll runs left to right
+        return pin_cells(w, items).into_iter().map(|(l, t, r, b)| start_node_rect(l - sx, t, r - sx, b, 0)).collect();
+    }
     let sy = if tiles_on() { TILES_Y.get() } else { SCROLL_Y.get() };
     pin_cells(w, items).into_iter().map(|(l, t, r, b)| start_node_rect(l, t, r, b, sy)).collect()
 }

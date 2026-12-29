@@ -29,7 +29,8 @@ fn fav_full() -> i32 { if fav_show() { FAV_H + FAV_ROW * (fav_rows() - 1) } else
 // The macOS style's Start: narrower, rows a little lower, the list led by the recent apps under a caption, and a
 // column of places and tools at its right while nothing is typed.
 /// Start's width in logical px.
-pub(in crate::fly) fn start_w() -> i32 { if crate::start_win7() { win7::WIN7_W } else if crate::mac() { 500 } else if start_win10() { WIN10_W } else { 560 } }
+fn win8_full() -> bool { opt(Opt::StartWin8) != 0 && !crate::start_win7() && !crate::mac() }
+pub(in crate::fly) fn start_w() -> i32 { if win8_full() { let r = crate::barmon::rect(); ((r[2] - r[0]) as f32 / SCALE.get()) as i32 } else if crate::start_win7() { win7::WIN7_W } else if crate::mac() { 500 } else if start_win10() { WIN10_W } else { 560 } }
 /// One row of the list.
 pub(super) fn row_h() -> i32 { if crate::mac() { 36 } else { 40 } }
 /// Start's height below its app list.
@@ -136,6 +137,7 @@ fn fav_rows() -> i32 { favorites().len().div_ceil(FAV_N).clamp(1, FAV_ROWS) as i
 pub(in crate::fly) fn start_h() -> i32 {
     let px = match BAR_ROOM.get() { 0 => unsafe { pop_room() }, other => other }; // next to the bar of another monitor: its room
     let room = (px as f32 / SCALE.get()) as i32;
+    if win8_full() { let r = crate::barmon::rect(); return ((r[3] - r[1]) as f32 / SCALE.get()) as i32; }
     if crate::start_win7() {
         // Win7: two columns; the layout (win7.rs) moves its controls with the real height. Never taller than the
         // room, even when it is shorter than WIN7_MIN_H (#474).

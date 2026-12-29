@@ -137,7 +137,7 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
         // the macOS style: glass, so not layered (DWM blurs only behind plain windows), and no fade: it is there at once
         let glass = fly_glass(k);
         // with Windows' animation effects off the flyout is there opaque at its place at once
-        let animate = !glass && winrust_common::motion::enabled();
+        let animate = !glass && winrust_common::motion::enabled() && !(k == Kind::Start && start_win8());
         // Compute geometry and create the flyout in PER_MONITOR_AWARE_V2 at the main bar monitor's live DPI:
         // topbar is system-DPI-aware, so after a live display-scale change barmon::rect() is virtualized while
         // the flyout window itself runs in physical pixels at the new DPI.
@@ -151,7 +151,9 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
             BAR_ROOM.set(room.max(1));
             let (w, h) = size(k);
             let (w, h) = (sc(w), sc(h));
-            let x = if vert() {
+            let win8 = k == Kind::Start && start_win8();
+            let (w, h) = if win8 { (sw, sh) } else { (w, h) };
+            let x = if win8 { ml } else if vert() {
                 if i18n::style::side() == i18n::style::Side::Left { ml + bh + sc(8) } else { mr - bh - sc(8) - w }
             } else {
                 let bx = map_coord(sys_bx, sys_mon[0], sys_mon[2], ml, mr);
@@ -163,7 +165,7 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
             };
             // min/max, not clamp: a page taller than the screen (the bar page at 150 %) made clamp panic and the menu never
             // showed on a side bar (#271)
-            let fy = if vert() && k == Kind::Menu {
+            let fy = if win8 { mt } else if vert() && k == Kind::Menu {
                 let menu_y = map_coord(MENU_X.get(), sys_mon[1], sys_mon[3], mt, mb);
                 (menu_y - h / 2).min(mb - h - sc(8)).max(mt + sc(8))
             } else if vert() && k == Kind::Start {

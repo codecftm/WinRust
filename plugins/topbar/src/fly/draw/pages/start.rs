@@ -97,7 +97,7 @@ pub(in crate::fly::draw) unsafe fn paint_start(dc: HDC, _k: Kind, w: i32, h: i32
                 }
                 let Some(item) = pin_items.get(*idx) else { continue };
                 let (gx, gy) = tile_glide_offset(&pin_item_glide_key(item), now);
-                let rc = start_node_rect(*left, *top, *right, *bottom, sy);
+                let rc = if start_win8() { start_node_rect(*left - sy, *top, *right - sy, *bottom, 0) } else { start_node_rect(*left, *top, *right, *bottom, sy) };
                 let rc = RECT { left: rc.left + gx, top: rc.top + gy, right: rc.right + gx, bottom: rc.bottom + gy };
                 if RectVisible(dc, &rc) == 0 {
                     continue; // scrolled away, or not part of this frame

@@ -96,7 +96,12 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
         }
         y += SECTION_GAP;
     }
-    let (split, tiles_h) = (two.then_some(nodes.len()), y);
+    let (split, mut tiles_h) = (two.then_some(nodes.len()), y);
+    if two && start_win8() {
+        let tx = tiles_span(full_w).0;
+        let canvas = pin_cells(full_w, &lock_pins().items).iter().map(|c| c.2).max().unwrap_or(tx) + 80;
+        tiles_h = (canvas - (full_w - tx)).max(0) + start_vp_h();
+    }
     if two { y = 0; }
 
     if recent_count > 0 {

@@ -63,6 +63,17 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
     let mut sections: Vec<(String, i32)> = Vec::new();
     let mut y = 0;
 
+    if super::win8::win8_on() {
+        let (cells, canvas) = super::win8::cells(pin_count);
+        for (idx, (left, top, right, bottom)) in cells.into_iter().enumerate() {
+            nodes.push(StartNode::PinTile { idx, left, top, right, bottom });
+        }
+        let content_h = (canvas - w).max(0) + start_vp_h();
+        return StartLayout { nodes, filtered: Vec::new(), content_h, pin_count, recent_count: 0,
+            horizontal_recent: false, app_count: 0, all_grid: false, grouped_grid: false,
+            rail: Vec::new(), all_cols: GRID_COLS };
+    }
+
     if query_empty && pin_count > 0 {
         nodes.push(StartNode::SectionHeader {
             text: t!(
@@ -242,6 +253,9 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
 }
 
 pub(in crate::fly) fn start_node_rect(left: i32, top: i32, right: i32, bottom: i32, scroll_y: i32) -> RECT {
+    if super::win8::win8_on() {
+        return r(left - scroll_y, top + list_y(), right - scroll_y, bottom + list_y());
+    }
     let dy = list_y() - scroll_y;
     r(left, top + dy, right, bottom + dy)
 }

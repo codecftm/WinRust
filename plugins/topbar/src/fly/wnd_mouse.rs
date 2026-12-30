@@ -133,12 +133,36 @@ pub(super) unsafe fn on_mouse(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kin
                 (Kind::Start, Some((_, Act::App(i)))) => app_menu(hw, i, x, y),
                 (Kind::Start, Some((_, Act::Fav(ai)))) => app_menu_of(hw, ai, x, y), // a tile has the menu of its app
                 (Kind::Start, Some((_, Act::PinItem(idx)))) => {
-                    let path = lock_pins().items.get(idx).and_then(|it| match it {
-                        crate::start_pins::StartItem::App(p) => Some(p.clone()),
-                        crate::start_pins::StartItem::Group { .. } => None,
-                    });
-                    if let Some(path) = path {
-                        app_menu_path(hw, &path, x, y);
+                    if crate::fly::start_pins_ui::win8::win8_on() {
+                        // Win8: a right click offers the four tile sizes, as Windows 8's app bar did.
+                        let key = lock_pins().items.get(idx).map(crate::fly::start_pins_ui::win8::item_key);
+                        if let Some(key) = key {
+                            use crate::fly::start_pins_ui::win8::{TileSize, tile_size, set_tile_size};
+                            let cur = tile_size(&key);
+                            let items = vec![
+                                MItem::new(t!("Мелкий", "Small", zh: "小")).on(cur == TileSize::Small),
+                                MItem::new(t!("Средний", "Medium", zh: "中")).on(cur == TileSize::Medium),
+                                MItem::new(t!("Широкий", "Wide", zh: "宽")).on(cur == TileSize::Wide),
+                                MItem::new(t!("Крупный", "Large", zh: "大")).on(cur == TileSize::Large),
+                            ];
+                            let mut pt = POINT { x, y };
+                            ClientToScreen(hw, &mut pt);
+                            let anchor = if vert() { pt.y } else { pt.x };
+                            menu(anchor, None, items, move |choice| {
+                                let size = match choice { 0 => TileSize::Small, 1 => TileSize::Medium, 2 => TileSize::Wide, _ => TileSize::Large };
+                                set_tile_size(&key, size);
+                                clamp_start_scroll(size_px(Kind::Start).0);
+                                unsafe { invalidate() };
+                            });
+                        }
+                    } else {
+                        let path = lock_pins().items.get(idx).and_then(|it| match it {
+                            crate::start_pins::StartItem::App(p) => Some(p.clone()),
+                            crate::start_pins::StartItem::Group { .. } => None,
+                        });
+                        if let Some(path) = path {
+                            app_menu_path(hw, &path, x, y);
+                        }
                     }
                 }
                 (Kind::Start, Some((_, Act::PinGroupBackdrop))) => {

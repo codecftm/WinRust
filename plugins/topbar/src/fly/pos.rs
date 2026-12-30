@@ -92,6 +92,30 @@ pub(crate) fn move_to_bar(k: Kind, bar: HWND, top: bool) {
     }
 }
 
+/// Win8 Start: typing shrinks the canvas to a normal menu by the bar; clearing the query brings the screen back.
+pub(super) fn win8_replace() {
+    if !is_open(Kind::Start) { return; }
+    if crate::fly::start_pins_ui::win8::win8_on() {
+        unsafe {
+            at_main_bar(|mon, _sys| {
+                let [ml, mt, mr, mb] = mon;
+                let (w, h) = (mr - ml, mb - mt);
+                FIN.set((ml, mt));
+                FIN_TOP.set(false);
+                let hw = FH.get();
+                SetWindowPos(hw, null_mut(), ml, mt, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+                SetWindowRgn(hw, CreateRectRgn(0, 0, w + 1, h + 1), 1);
+                InvalidateRect(hw, null(), 0);
+            });
+        }
+    } else {
+        let bar = crate::BAR.load(Relaxed) as HWND;
+        if !bar.is_null() {
+            move_to_bar(Kind::Start, bar, crate::at_top());
+        }
+    }
+}
+
 /// Win8 Start: typing shrinks the full-screen canvas back to a normal menu by the bar;
 /// clearing the query brings the whole screen back.
 pub(super) fn win8_replace() {

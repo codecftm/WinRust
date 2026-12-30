@@ -115,7 +115,13 @@ pub(in crate::fly::draw) unsafe fn paint_start(dc: HDC, _k: Kind, w: i32, h: i32
                 }
                 let is_hot = !drag_on && over == Some(Act::PinItem(*idx));
                 row_glow(dc, 2_000_000 + *idx as i32, is_hot, box_rc, base, if sel { mix(hov, pal().accent, 0.16) } else { hov }, sc(8));
-                draw_pin_tile(dc, rc, item, &apps, card, f_small, f_txt, icons.pin);
+                
+                // Use Metro-style rendering for Win8 mode
+                if crate::fly::start_pins_ui::win8::win8_on() {
+                    super::win8_metro::draw_metro_tile(dc, rc, item, &apps, icons.pin, is_hot, sel);
+                } else {
+                    draw_pin_tile(dc, rc, item, &apps, card, f_small, f_txt, icons.pin);
+                }
             }
             StartNode::AppRow { idx, left, top, right, bottom, tile } => {
                 let rc = start_node_rect(*left, *top, *right, *bottom, sy);

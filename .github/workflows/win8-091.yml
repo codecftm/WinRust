@@ -1,0 +1,20 @@
+name: win8-091
+on:
+  push:
+    branches: [win8-091]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy -p topbar --all-targets -- -D warnings
+      - run: cargo test -p topbar
+      - run: cargo build -p topbar --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: topbar-win8-091
+          path: target/release/topbar.exe

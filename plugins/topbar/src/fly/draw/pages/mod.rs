@@ -16,6 +16,7 @@ mod start_rail;
 mod start_tiles;
 mod volume;
 mod wifi;
+mod win8_metro;
 
 pub(in crate::fly::draw) use bt::paint_bt;
 pub(in crate::fly::draw) use cal::paint_cal;

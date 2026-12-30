@@ -249,6 +249,7 @@ pub(super) unsafe fn query_changed(hw: HWND) {
     reset_start_wheel();
     SEL.set(0);
     find_loose_exes(hw);
+    if crate::opt(crate::Opt::StartWin8) != 0 { win8_replace(); }
 }
 
 /// Mullvad's window hides itself when it loses the focus, and it has no taskbar button. Started from the tile it came up

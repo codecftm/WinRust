@@ -1,8 +1,6 @@
 //! Win8-style full-screen Start: pinned tiles stand in groups from left to right on one
 //! horizontally scrolling canvas. Every tile is medium for now; sizes and drag come later.
 
-use super::*;
-
 pub(in crate::fly) fn win8_on() -> bool {
     #[cfg(test)]
     return false;

@@ -64,7 +64,9 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
     let mut y = 0;
 
     if super::win8::win8_on() {
-        let (cells, canvas) = super::win8::cells(pin_count);
+        let sizes: Vec<super::win8::TileSize> = lock_pins().items.iter().take(pin_count)
+            .map(|it| super::win8::tile_size(&super::win8::item_key(it))).collect();
+        let (cells, canvas) = super::win8::cells_sized(pin_count, &sizes);
         for (idx, (left, top, right, bottom)) in cells.into_iter().enumerate() {
             nodes.push(StartNode::PinTile { idx, left, top, right, bottom });
         }

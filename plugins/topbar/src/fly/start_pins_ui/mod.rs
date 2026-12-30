@@ -150,6 +150,7 @@ mod letters;
 mod nav;
 mod rail;
 mod rename;
+pub(in crate::fly) mod win8;
 #[cfg(test)]
 mod all_list_tests;
 

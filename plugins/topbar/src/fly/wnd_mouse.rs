@@ -149,9 +149,9 @@ pub(super) unsafe fn on_mouse(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kin
                             ClientToScreen(hw, &mut pt);
                             let anchor = if vert() { pt.y } else { pt.x };
                             menu(anchor, None, items, move |choice| {
-                                let size = match choice { 0 => TileSize::Small, 1 => TileSize::Medium, 2 => TileSize::Wide, _ => TileSize::Large };
-                                set_tile_size(&key, size);
-                                clamp_start_scroll(size_px(Kind::Start).0);
+                                let pick = match choice { 0 => TileSize::Small, 1 => TileSize::Medium, 2 => TileSize::Wide, _ => TileSize::Large };
+                                set_tile_size(&key, pick);
+                                clamp_start_scroll(size(Kind::Start).0);
                                 unsafe { invalidate() };
                             });
                         }

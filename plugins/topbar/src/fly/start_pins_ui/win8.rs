@@ -148,9 +148,10 @@ mod tests {
         assert_eq!(c[0], (80, 0, 284, 100));
         assert_eq!(c[1], (288, 0, 388, 100));
         assert_eq!(c[2], (80, 104, 128, 152));
-        let (c, _) = cells_sized(5, &[TileSize::Small; 5]);
+        let (c, _) = cells_sized(7, &[TileSize::Small; 7]);
         assert_eq!(c[3].0, 80 + 3 * 52);
-        assert_eq!(c[4], (80, 52, 128, 100));
+        assert_eq!(c[5], (80 + 5 * 52, 0, 80 + 5 * 52 + 48, 48));
+        assert_eq!(c[6], (80, 52, 128, 100));
     }
 
     #[test]

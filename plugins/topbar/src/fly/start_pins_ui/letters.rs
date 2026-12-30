@@ -172,8 +172,9 @@ pub(in crate::fly) fn start_content_rects(w: i32, layout: &StartLayout) -> Vec<(
             .map(|(i, cell)| (cell.rect, Act::JumpLetter(i)))
             .collect();
     }
-    let (dy, vp) = (list_y() - SCROLL_Y.get(), viewport()); // asked for once: most rows of a long list are out of view
-    let shown = |left, top, right, bottom| clip_to(r(left, top + dy, right, bottom + dy), vp);
+    let win8 = super::win8::win8_on();
+    let (dx, dy, vp) = if win8 { (SCROLL_Y.get(), list_y(), viewport()) } else { (0, list_y() - SCROLL_Y.get(), viewport()) };
+    let shown = |left, top, right, bottom| clip_to(r(left - dx, top + dy, right - dx, bottom + dy), vp);
     let mut nodes_v = Vec::new();
     for (node_idx, node) in layout.nodes.iter().enumerate() {
         match *node {

@@ -6,7 +6,7 @@ pub(in crate::fly) fn win8_on() -> bool {
     return false;
     #[cfg(not(test))]
     return crate::opt(crate::Opt::StartWin8) != 0
-        && QUERY.with_borrow(|q| q.is_empty())
+        && super::QUERY.with_borrow(|q| q.is_empty())
         && !crate::start_win7()
         && !crate::mac();
 }
